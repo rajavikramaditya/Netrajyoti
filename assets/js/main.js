@@ -11,9 +11,9 @@
   function opdStatus() {
     var now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
     var d = now.getDay(), h = now.getHours();
-    if (d === 0) return { open: false, t: 'आज रविवार — OPD बंद, कल फिर मिलेंगे' };
-    if (h < 17) return { open: true, t: 'आज OPD खुली है · शाम 5 बजे तक' };
-    return { open: false, t: d === 6 ? 'आज OPD बंद हो चुकी · सोमवार को आएँ' : 'आज OPD बंद हो चुकी · कल फिर खुलेगी' };
+    if (d === 0) return { open: false, t: 'Closed today (Sunday) · रविवार बंद' };
+    if (h < 17) return { open: true, t: 'Open today · until 5:00 PM' };
+    return { open: false, t: d === 6 ? 'Closed now · opens Monday' : 'Closed now · opens tomorrow' };
   }
   document.querySelectorAll('[data-status]').forEach(function (el) {
     var s = opdStatus();
@@ -36,9 +36,9 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var f = new FormData(form);
-      var msg = 'नमस्ते, मुझे अपॉइंटमेंट चाहिए।\nनाम: ' + f.get('name') + '\nमोबाइल: ' + f.get('phone') +
-        '\nसमस्या: ' + f.get('issue') + (f.get('date') ? '\nतारीख: ' + f.get('date') : '') +
-        (f.get('note') ? '\nविवरण: ' + f.get('note') : '');
+      var msg = 'Hello Netra Jyoti Eye Hospital, I would like to book an appointment.\nनमस्ते, मुझे अपॉइंटमेंट चाहिए।\n\nName / नाम: ' + f.get('name') + '\nMobile: ' + f.get('phone') +
+        '\nConcern / समस्या: ' + f.get('issue') + (f.get('date') ? '\nPreferred date: ' + f.get('date') : '') +
+        (f.get('note') ? '\nNote: ' + f.get('note') : '');
       window.open('https://wa.me/' + PHONE + '?text=' + encodeURIComponent(msg), '_blank');
     });
   }
