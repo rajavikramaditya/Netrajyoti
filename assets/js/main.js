@@ -30,18 +30,16 @@
   });
 
   /* ---------- appointment form -> WhatsApp ---------- */
-  var form = document.getElementById('appt');
-  if (form) {
-    form.querySelectorAll('select').forEach(function (s) { s.parentNode.classList.add('sel'); });
+  document.querySelectorAll('form[data-wa]').forEach(function (form) {
+    form.querySelectorAll('select').forEach(function (sel) { sel.parentNode.classList.add('sel'); });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var f = new FormData(form);
-      var msg = 'Hello Netra Jyoti Eye Hospital, I would like to book an appointment.\nनमस्ते, मुझे अपॉइंटमेंट चाहिए।\n\nName / नाम: ' + f.get('name') + '\nMobile: ' + f.get('phone') +
-        '\nConcern / समस्या: ' + f.get('issue') + (f.get('date') ? '\nPreferred date: ' + f.get('date') : '') +
-        (f.get('note') ? '\nNote: ' + f.get('note') : '');
+      var f = new FormData(form), g = function (k) { return f.get(k) || ''; };
+      var msg = 'Hello Netra Jyoti Eye Hospital, I would like to book an appointment.\nनमस्ते, मुझे अपॉइंटमेंट चाहिए।\n\nName / नाम: ' + g('name') + '\nMobile: ' + g('phone') +
+        '\nConcern / समस्या: ' + g('issue') + (g('date') ? '\nPreferred date: ' + g('date') : '') + (g('note') ? '\nNote: ' + g('note') : '');
       window.open('https://wa.me/' + PHONE + '?text=' + encodeURIComponent(msg), '_blank');
     });
-  }
+  });
 
   /* ---------- video autoplay safety ---------- */
   document.querySelectorAll('video[autoplay]').forEach(function (v) {
@@ -187,9 +185,17 @@
     gsap.to(img, { scale: 1, duration: 2, ease: 'power3.out' });
     gsap.to(img, { yPercent: 15, ease: 'none', scrollTrigger: { trigger: '.phero', start: 'top top', end: 'bottom top', scrub: true } });
   });
-  // home hero video drifts on scroll
-  if (document.querySelector('.hero')) {
-    gsap.to('.hero .hero-grid', { yPercent: -30, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  // home hero visual: arch reveal, floating cards pop, gentle scroll parallax
+  var vis = document.querySelector('[data-visual]');
+  if (vis) {
+    intro.fromTo(vis.querySelector('.arch'), { clipPath: 'inset(100% 0% 0% 0% round 999px 999px 36px 36px)' }, { clipPath: 'inset(0% 0% 0% 0% round 999px 999px 36px 36px)', duration: 1.4, ease: 'power4.inOut', clearProps: 'clipPath' }, 0.1)
+      .from(vis.querySelector('.arch img'), { scale: 1.3, duration: 1.8, ease: 'power3.out' }, 0.1)
+      .from(vis.querySelectorAll('.fcard'), { scale: 0.6, opacity: 0, duration: 0.8, stagger: 0.15, ease: 'back.out(1.8)', clearProps: 'transform,opacity' }, 0.9)
+      .from(vis.querySelector('.ring'), { scale: 0.7, opacity: 0, duration: 1.2, ease: 'power3.out' }, 0.3);
+    if (desktop) {
+      gsap.to(vis.querySelector('.arch'), { yPercent: 8, ease: 'none', scrollTrigger: { trigger: '.hero2', start: 'top top', end: 'bottom top', scrub: true } });
+      gsap.to(vis.querySelectorAll('.fcard'), { yPercent: -60, ease: 'none', stagger: 0.1, scrollTrigger: { trigger: '.hero2', start: 'top top', end: 'bottom top', scrub: true } });
+    }
   }
   // counters
   gsap.utils.toArray('[data-count]').forEach(function (el) {
